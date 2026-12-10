@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Nexus</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#07090c}canvas{display:block;width:100%;height:100%}</style>
+</head><body><canvas id="c"></canvas>
+<script>
+
+const P={speed:1,density:1,trail:1,cols:54,glow:1,palette:0,dir:6,fps:25,bg:'#1a1a1a',touch:true,heads:true,multi:true};
+let CELL=12;
+const PALETTES=[
+ ['#ff1010','#14e014','#f2e600','#1f5cff'], //0 ORIGINAL
+ ['#ff1010','#14e014','#f2e600'], //1 NO BLUE
+ ['#00b4ff','#2979ff','#00e5ff','#ffffff'], //2 BLUE
+ ['#00ff66','#00c853','#b9f6ca'], //3 MATRIX
+ ['#ff00aa','#00e5ff','#7c4dff','#ff6ec7'], //4 NEON
+ ['#ff3d00','#ff9100','#ffea00'], //5 LAVA
+ ['#69f0ae','#40c4ff','#b388ff','#18ffff'], //6 AURORA
+ ['#ffffff','#b0bec5','#78909c'] //7 MONOCHROME
+];
+// DIR: 0 H(both) 1 V(both) 2 > | 3 < | 4 ↑ | 5 ↓ | 6 all 4
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let W,H,DPR,bgc,parts=[],sprites={},last=0,acc=0,ox=0,oy=0;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const rgb=h=>{h=h.replace('#','');return[parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)]};
+const pal=()=>PALETTES[P.palette]||PALETTES[0];
+
+function sprite(c){ //glow
+  if(sprites[c])return sprites[c];
+  const s=document.createElement('canvas');s.width=s.height=64;const g=s.getContext('2d'),[r,gg,b]=rgb(c);
+  const gr=g.createRadialGradient(32,32,0,32,32,32);
+  gr.addColorStop(0,`rgba(${r},${gg},${b},.55)`);gr.addColorStop(.4,`rgba(${r},${gg},${b},.18)`);gr.addColorStop(1,`rgba(${r},${gg},${b},0)`);
+  g.fillStyle=gr;g.fillRect(0,0,64,64);return sprites[c]=s;
+}
+function resize(){
+  DPR=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+  cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);buildBg();
+}
+function buildBg(){
+  const c=CELL=Math.max(4,Math.min(W,H)/P.cols);bgc=document.createElement('canvas');bgc.width=W*DPR;bgc.height=H*DPR;
+  const g=bgc.getContext('2d');g.scale(DPR,DPR);g.fillStyle=P.bg;g.fillRect(0,0,W,H);
+  ox=(W%c)/2;oy=(H%c)/2;
+  const tri=(x1,y1,x2,y2,x3,y3,col)=>{g.fillStyle=col;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.lineTo(x3,y3);g.fill()};
+  for(let y=oy-c;y<H+c;y+=c)for(let x=ox-c;x<W+c;x+=c){
+    const m=c/2,cx=x+m,cy=y+m,x2=x+c,y2=y+c;
+    tri(x,y,x2,y,cx,cy,'rgba(255,255,255,.075)');
+    tri(x,y,cx,cy,x,y2,'rgba(255,255,255,.035)');
+    tri(x2,y,x2,y2,cx,cy,'rgba(0,0,0,.28)');
+    tri(x,y2,x2,y2,cx,cy,'rgba(0,0,0,.45)');
+  }
+  const v=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.4,W/2,H/2,Math.max(W,H)*.8);
+  v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.35)');g.fillStyle=v;g.fillRect(0,0,W,H);
+}
+function pickDir(){
+  const d=P.dir;if(d===0)return Math.random()<.5?[1,0]:[-1,0];if(d===1)return Math.random()<.5?[0,1]:[0,-1];
+  if(d===2)return[1,0];if(d===3)return[-1,0];if(d===4)return[0,-1];if(d===5)return[0,1];
+  return[[1,0],[-1,0],[0,1],[0,-1]][(Math.random()*4)|0];
+}
+function spawn(dx,dy,x,y,burst){
+  const c=CELL,cols=pal(),len=22*c*P.trail,sp=(Math.min(W,H)/5)*P.speed;
+  const lanesX=Math.floor((W-2*ox)/c),lanesY=Math.floor((H-2*oy)/c);
+  if(x===undefined){
+    if(dx){x=dx>0?-c/2:W+c/2;y=oy+((Math.random()*lanesY)|0)*c+c/2}
+    else{y=dy>0?-c/2:H+c/2;x=ox+((Math.random()*lanesX)|0)*c+c/2}
+  }
+  parts.push({x,y,vx:dx*sp,vy:dy*sp,len,col:cols[(Math.random()*cols.length)|0],a:rnd(.45,1),burst:!!burst});
+}
+function burst(px,py){
+  const c=CELL,x=ox+Math.floor((px-ox)/c)*c+c/2,y=oy+Math.floor((py-oy)/c)*c+c/2;
+  const cols=pal().slice().sort(()=>Math.random()-.5);
+  [[1,0],[-1,0],[0,1],[0,-1]].sort(()=>Math.random()-.5).forEach((d,i)=>{spawn(d[0],d[1],x,y,true);const q=parts[parts.length-1];q.col=cols[i%cols.length];q.a=1});
+}
+function maxLines(){return Math.max(1,Math.round(12*P.density))}
+function target(){return Math.max(1,Math.round(10*P.density))}
+function life(){const sp=(Math.min(W,H)/5)*P.speed,len=22*CELL*P.trail;return(((W+H)/2)+len+CELL)/sp}
+function prefill(){
+  parts=[];const n=target();
+  for(let i=0;i<n;i++){spawn(...pickDir());const p=parts[parts.length-1],t=rnd(0,life()*.95);p.x+=p.vx*t;p.y+=p.vy*t}
+}
+let spawnAcc=0;
+function step(dt){
+  spawnAcc+=target()/life()*dt;
+  const room=()=>parts.filter(p=>!p.burst).length<maxLines();
+  while(spawnAcc>=1){spawnAcc-=1;if(room())spawn(...pickDir())}
+  if(Math.random()<spawnAcc){spawnAcc=0;if(room())spawn(...pickDir())}
+  for(let i=parts.length-1;i>=0;i--){
+    const p=parts[i];p.x+=p.vx*dt;p.y+=p.vy*dt;
+    const m=p.len+CELL;
+    if(p.x<-m||p.x>W+m||p.y<-m||p.y>H+m)parts.splice(i,1);
+  }
+}
+function draw(){
+  ctx.globalCompositeOperation='source-over';ctx.drawImage(bgc,0,0,W,H);
+  ctx.globalCompositeOperation='lighter';const c=CELL;
+  for(const p of parts){
+    const sx=Math.sign(p.vx),sy=Math.sign(p.vy),[r,g,b]=rgb(p.col);
+    const hx=sx?p.x-c/2:p.x-c/2, hy=p.y-c/2;
+    const tx=p.x-sx*p.len,ty=p.y-sy*p.len;
+    const gr=ctx.createLinearGradient(tx,ty,p.x,p.y);
+    gr.addColorStop(0,`rgba(${r},${g},${b},0)`);gr.addColorStop(1,`rgba(${r},${g},${b},${.75*p.a})`);
+    ctx.fillStyle=gr;
+    if(sx)ctx.fillRect(Math.min(tx,p.x),p.y-c/2,p.len,c);else ctx.fillRect(p.x-c/2,Math.min(ty,p.y),c,p.len);
+    if(P.glow>0){const s=c*3.2*P.glow;ctx.globalAlpha=p.a;ctx.drawImage(sprite(p.col),p.x-s/2,p.y-s/2,s,s);ctx.globalAlpha=1}
+    if(P.heads){ctx.fillStyle=`rgba(${r},${g},${b},${p.a})`;ctx.fillRect(hx,hy,c,c)}
+  }
+}
+let nextT=0;
+function loop(t){
+  requestAnimationFrame(loop);if(document.hidden)return;
+  const iv=1000/P.fps;if(t<nextT-4)return;
+  const dt=Math.min((t-last)/1000,.1);last=t;nextT=(t-nextT>iv)?t+iv:nextT+iv;
+  step(dt);draw();
+}
+addEventListener('resize',resize);
+addEventListener('pointerdown',e=>{if(P.touch)burst(e.clientX,e.clientY)});
+
+function livelyPropertyListener(n,v){
+  if(n==='palette'||n==='dir'){P[n]=+v}else if(n==='bg'){P.bg=v}else if(n==='touch'||n==='heads'||n==='multi'){P[n]=!!v}else P[n]=+v;
+  if(n==='cols'||n==='bg'){buildBg();prefill()}if(n==='palette'||n==='dir')prefill();
+}
+resize();prefill();requestAnimationFrame(loop);
+</script></body></html>

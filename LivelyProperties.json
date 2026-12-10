@@ -1,0 +1,13 @@
+{
+ "speed":{"type":"slider","text":"Speed","value":1,"min":0.2,"max":3,"step":0.1},
+ "density":{"type":"slider","text":"Number of trails","value":1,"min":0.2,"max":3,"step":0.1},
+ "trail":{"type":"slider","text":"Trail length","value":1,"min":0.3,"max":2.5,"step":0.1},
+ "glow":{"type":"slider","text":"Glow","value":1,"min":0,"max":2,"step":0.1},
+ "cols":{"type":"slider","text":"Cells across (grid)","value":54,"min":20,"max":120,"step":2},
+ "fps":{"type":"slider","text":"FPS","value":25,"min":10,"max":120,"step":5},
+ "palette":{"type":"dropdown","text":"Palette","value":0,"items":["Original","No blue","Blue","Matrix","Neon","Lava","Aurora","Monochrome"]},
+ "dir":{"type":"dropdown","text":"Direction","value":6,"items":["Horizontal","Vertical","Right","Left","Up","Down","4 directions"]},
+ "bg":{"type":"color","text":"Background color","value":"#1a1a1a"},
+ "heads":{"type":"checkbox","text":"Bright heads","value":true},
+ "touch":{"type":"checkbox","text":"Trail burst on touch","value":true}
+}
