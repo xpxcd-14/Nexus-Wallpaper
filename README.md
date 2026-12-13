@@ -13,6 +13,7 @@ This project recreates the classic Nexus animated wallpaper, bringing its famili
 ## Features
 
 - Animated background inspired by the original Nexus wallpaper.
+- Interactive click effects
 - Visuals, speed, and FPS controls.
 - Lightweight and designed for desktop use.
 
