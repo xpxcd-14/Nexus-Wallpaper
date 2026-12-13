@@ -1,14 +1,17 @@
 {
   "AppVersion": "1.0.0.0",
-  "Title": "Nexus Reborn",
-  "Thumbnail": "thumb.jpg",
-  "Preview": "",
+  "Title": "Nexus",
+  "Thumbnail": "ng3kcyws.fwu.jpg",
+  "Preview": null,
   "Desc": "Colored lines moving across a grid, inspired by Nexus.",
   "Author": "xpxc14",
-  "License": "MIT",
-  "Contact": "",
+  "License": null,
+  "Contact": "https://github.com/xpxcd-14/Nexus-Wallpaper",
   "Type": 1,
   "FileName": "index.html",
   "Arguments": null,
-  "IsAbsolutePath": false
+  "IsAbsolutePath": false,
+  "Id": null,
+  "Tags": null,
+  "Version": 0
 }
