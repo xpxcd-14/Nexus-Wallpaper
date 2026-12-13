@@ -18,7 +18,7 @@ This project recreates the classic Nexus animated wallpaper, bringing its famili
 
 ## Installation
 
-1. .
+1. Download the wallpaper [here](https://github.com/xpxcd-14/Nexus-Wallpaper/releases/tag/v1.0)
 2. Open Lively Wallpaper.
 3. Import the wallpaper by selecting the project files.
 4. Set it as your desktop background.
